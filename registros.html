@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Registros recebidos · Núcleo Virtual dos CPMs (exemplos fictícios)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="nv.css">
+<style>
+.rw{padding-top:28px}
+.rw h1{font-family:var(--tit);font-weight:700;font-size:clamp(26px,4.4vw,36px);line-height:1.15;margin:0 0 8px}
+.rw .lede{margin:0;color:var(--muted);max-width:72ch}
+h2.sec{font-family:var(--tit);font-weight:700;font-size:20px;color:var(--marinho);margin:0 0 4px}
+.sec-desc{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.bloco{margin-top:30px}
+
+.meses{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin-top:22px;scrollbar-width:thin}
+.meses button{flex:none;padding:8px 14px;min-height:40px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);cursor:pointer;font-weight:600;text-transform:capitalize}
+.meses button[aria-pressed=true]{background:var(--marinho);border-color:var(--marinho);color:var(--sobre)}
+.meses button:disabled{color:var(--muted);border-style:dashed;cursor:default;font-weight:400}
+
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--marinho);border-radius:var(--r);padding:16px}
+.tile.t-alerta{border-top-color:var(--bad)}
+.tile.t-marrom{border-top-color:var(--marrom)}
+.tile .rot{margin:0;font-size:14px;color:var(--muted)}
+.tile .val{margin:2px 0;font-family:var(--tit);font-weight:700;font-size:30px;color:var(--marinho);line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .val small{font-family:var(--txt);font-weight:400;font-size:15px;color:var(--muted)}
+.tile .sub{margin:0;font-size:14px;color:var(--muted)}
+
+.atencao{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.atencao li{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:var(--r)}
+.atencao li.a-bad{border-left-color:var(--bad)}
+.atencao li.a-warn{border-left-color:var(--warn)}
+.atencao li.a-prov{border-left-color:var(--marinho)}
+.atencao .tx{min-width:0}
+.atencao .tx b{display:block}
+.atencao .tx span{color:var(--muted);font-size:14.5px}
+.acomp{font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;border:1px solid var(--line);white-space:nowrap}
+.acomp.novo{border-color:color-mix(in srgb,var(--vermelho) 50%,transparent);color:var(--vermelho)}
+.acomp.analise{border-color:color-mix(in srgb,var(--warn) 60%,transparent);color:light-dark(#7A5400,#E7B13F)}
+.acomp.resp{border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok)}
+@media(max-width:600px){.atencao li{grid-template-columns:1fr}.atencao li>.sit{justify-self:start}}
+
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filtros .chip{padding:7px 12px;min-height:40px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:14.5px}
+.filtros .chip[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.filtros .busca{margin:0 0 0 auto;max-width:260px;flex:1 1 200px}
+.filtros .busca input{padding:9px 12px 9px 38px}
+
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.reg{display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.reg-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.reg-cab h3{margin:0;font-family:var(--tit);font-weight:700;font-size:16.5px}
+.reg-cab small{display:block;color:var(--muted);font-size:13.5px}
+.reg-num{display:flex;gap:16px;font-size:14px;color:var(--muted)}
+.reg-num b{color:var(--fg);font-variant-numeric:tabular-nums}
+.reg .rs-chips li{font-size:13px}
+.reg-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
+.marca-prov{font-size:13.5px;color:var(--marinho);font-weight:600}
+
+.mapa{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--panel);border:1px solid var(--line)}
+.mapa th,.mapa td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.mapa th{font-family:var(--tit);font-weight:600;font-size:14px;background:var(--panel-2)}
+.mapa-wrap{overflow-x:auto}
+
+dialog#det{width:min(860px,calc(100vw - 20px));max-height:calc(100vh - 30px);padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg)}
+dialog#det::backdrop{background:rgba(10,4,4,.55)}
+.det-cab{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:14px 18px;background:var(--preto);color:#fff;border-bottom:3px solid var(--vermelho-fixo)}
+.det-cab h2{margin:0;font-family:var(--tit);font-weight:700;font-size:19px}
+.det-cab p{margin:2px 0 0;color:var(--areia);font-size:14px}
+.det-fechar{border:1px solid rgba(237,228,205,.4);background:none;color:#fff;border-radius:var(--r);min-width:44px;min-height:44px;cursor:pointer;font-size:20px;line-height:1}
+.det-corpo{padding:16px 18px 20px}
+.det-meta{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 14px;font-size:14.5px}
+</style>
+</head>
+<body>
+
+<div class="faixa-ex" role="note"><div class="wrap"><span aria-hidden="true">⚠️</span><span><strong>EXEMPLOS ILUSTRATIVOS · TODOS FICTÍCIOS.</strong> Registros inventados para a coordenação ver como acompanharia o projeto. Não são dados reais dos CPMs.</span></div></div>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="hdr-marca" href="index.html">
+      <span class="hdr-kicker">Projeto Núcleo Virtual 2027 · Colégios da Polícia Militar</span>
+      <span class="hdr-titulo">Registros recebidos</span>
+    </a>
+    <div class="hdr-dir"><a class="hdr-link" href="index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Início</a></div>
+  </div>
+</header>
+
+<main class="wrap rw">
+  <p class="olho">Visão da coordenação · exemplos preenchidos</p>
+  <h1>Registros mensais recebidos</h1>
+  <p class="lede">Como a coordenação acompanharia o envio do registro mensal pelos 16 CPMs: quem enviou, quem atrasou, quem falta e o que pede retorno. Cada registro abre dividido nos mesmos módulos do formulário. Prazo usado no exemplo: dia 5 do mês seguinte (a definir pela coordenação).</p>
+
+  <div class="meses" id="meses" role="group" aria-label="Mês de referência"></div>
+
+  <section aria-labelledby="t-resumo">
+    <h2 class="sr" id="t-resumo">Resumo do mês</h2>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-atencao">
+    <h2 class="sec" id="t-atencao">Precisa de atenção</h2>
+    <p class="sec-desc">Registros não recebidos, enviados com atraso e providências que os CPMs pediram à coordenação.</p>
+    <ul class="atencao" id="atencao"></ul>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-lista">
+    <h2 class="sec" id="t-lista">Todos os CPMs</h2>
+    <p class="sec-desc">Situação de cada unidade no mês. Abra um registro para ver o formulário preenchido.</p>
+    <div class="filtros">
+      <div role="group" aria-label="Filtrar por situação" id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+      <div class="busca">
+        <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        <input id="busca" type="search" placeholder="Buscar CPM…" autocomplete="off" aria-label="Buscar CPM">
+      </div>
+    </div>
+    <ul class="lista" id="lista" aria-live="polite"></ul>
+  </section>
+
+  <section class="bloco" aria-labelledby="t-mapa">
+    <h2 class="sec" id="t-mapa">Do registro ao indicador</h2>
+    <p class="sec-desc">O que cada módulo do registro alimenta no painel (seção 13.1 do projeto).</p>
+    <div class="mapa-wrap">
+      <table class="mapa">
+        <thead><tr><th>Módulo do registro</th><th>Vira no painel</th><th>Onde ver</th></tr></thead>
+        <tbody>
+          <tr><td>1. Unidade e mês, com a data de recebimento</td><td>Envio do registro: no prazo, com atraso ou não recebido</td><td><a href="painel.html#cpms">Painel › Registros dos CPMs</a></td></tr>
+          <tr><td>2. Atividades e participação</td><td>Capacitações promovidas, Participação e Profissionais alcançados (só totais)</td><td><a href="painel.html">Painel › Visão geral</a></td></tr>
+          <tr><td>3. Temas, dificuldades e necessidades</td><td>Demandas institucionais: quantos registros citaram cada tema</td><td><a href="painel.html#temas">Painel › Temas</a></td></tr>
+          <tr><td>4. Encaminhamentos e sugestões</td><td>Não vira indicador: fica na lista de atenção da coordenação</td><td><a href="#t-atencao">Precisa de atenção</a></td></tr>
+          <tr><td>5. Avaliação (opcional)</td><td>Avaliação das atividades: média das notas</td><td><a href="painel.html">Painel › Visão geral</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<dialog id="det" aria-labelledby="det-tit">
+  <div class="det-cab">
+    <div><h2 id="det-tit"></h2><p id="det-sub"></p></div>
+    <button type="button" class="det-fechar" id="det-fechar" aria-label="Fechar">×</button>
+  </div>
+  <div class="det-corpo">
+    <div class="det-meta" id="det-meta"></div>
+    <div id="det-resumo"></div>
+  </div>
+</dialog>
+
+<footer class="ftr">
+  <div class="wrap">
+    <p><strong>Dados agregados · acesso restrito.</strong> No uso real, esta visão fica em ambiente de acesso restrito à coordenação. Os registros não têm nomes, relatos de casos nem dados que identifiquem alunos, familiares ou profissionais (seção 11, item 7, do projeto).</p>
+    <p>Os registros desta página estão no arquivo <code>registros-exemplo.js</code> e são todos fictícios.</p>
+    <p class="naooficial">Material de apoio ao projeto, não oficial.</p>
+  </div>
+</footer>
+
+<script src="nv-comum.js"></script>
+<script src="registros-exemplo.js"></script>
+<script src="registros.js"></script>
+</body>
+</html>

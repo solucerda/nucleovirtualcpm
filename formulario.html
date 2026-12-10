@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Registro mensal de atividades · Núcleo Virtual dos CPMs (demonstração)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="nv.css">
+<style>
+.fw{max-width:780px;padding-top:28px}
+.fw h1{font-family:var(--tit);font-weight:700;font-size:clamp(26px,4.4vw,36px);line-height:1.15;margin:0 0 8px}
+.fw .lede{margin:0 0 16px;color:var(--muted)}
+.topo-acoes{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0 0}
+
+/* trilha de módulos (progresso) */
+.passos{list-style:none;margin:26px 0 8px;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.passos button{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0;border:0;background:none;cursor:pointer;text-align:left;color:var(--muted);font-size:13px;line-height:1.25}
+.passos button:disabled{cursor:default}
+.passos .barra{display:block;width:100%;height:5px;border-radius:2px;background:var(--line)}
+.passos .feito .barra{background:var(--marinho)}
+.passos .atual .barra{background:var(--vermelho)}
+.passos .atual,.passos .feito{color:var(--fg)}
+.passos .atual{font-weight:600}
+.passos .rot{display:block}
+.rotulo-passo{margin:6px 0 14px;font-family:var(--tit);font-weight:600;font-size:14px;color:var(--marrom);letter-spacing:.04em}
+@media(max-width:639px){.passos .rot{display:none}}
+
+/* módulos */
+.etapa{border:1px solid var(--line);border-top:3px solid var(--marinho);border-radius:var(--r);background:var(--panel);padding:20px;margin:0}
+.etapa legend{float:left;width:100%;padding:0;margin:0 0 4px;display:flex;align-items:center;gap:12px;font-family:var(--tit);font-weight:700;font-size:20px;color:var(--marinho)}
+.etapa legend+*{clear:both}
+.etapa .lg-ico{display:grid;place-items:center;width:38px;height:38px;border-radius:var(--r);background:color-mix(in srgb,var(--marinho) 9%,transparent);flex:none}
+.etapa .ajuda{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+.campo{margin:0 0 18px}
+.campo:last-child{margin-bottom:0}
+.campo>label,.campo .rotulo{display:block;font-weight:600;margin-bottom:6px}
+.campo .dica{display:block;font-size:14px;color:var(--muted);margin:-2px 0 8px}
+.opc{font-weight:400;color:var(--muted);font-size:14px}
+input[type=number],input[type=text],select,textarea{width:100%;padding:11px 12px;border:1px solid light-dark(#BDB8AD,#4A4A4D);border-radius:var(--r);background:var(--panel);font-size:16px}
+textarea{min-height:92px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--marinho);box-shadow:0 0 0 3px color-mix(in srgb,var(--marinho) 18%,transparent)}
+[aria-invalid=true]{border-color:var(--bad) !important}
+.erro-campo{display:block;color:var(--bad);font-size:14px;font-weight:600;margin-top:6px}
+.erro-campo:empty{display:none}
+.contador{display:block;text-align:right;font-size:13px;color:var(--muted);margin-top:4px}
+.tema-mes{margin-top:12px}
+
+/* tabela de atividades */
+.ativ{display:grid;gap:10px;margin-bottom:14px}
+.ativ-l{display:grid;grid-template-columns:1fr 110px 130px;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel-2)}
+.ativ-l .nome b{display:block}
+.ativ-l .nome small{color:var(--muted);font-size:13.5px;display:block;line-height:1.35}
+.ativ-l label{font-size:13px;color:var(--muted);display:block;margin-bottom:3px}
+.ativ-l .erro-campo{grid-column:1/-1;margin:0}
+.ativ-cab{display:none}
+.total{display:flex;gap:18px;flex-wrap:wrap;font-size:14.5px;padding:10px 12px;border-radius:var(--r);background:color-mix(in srgb,var(--marinho) 6%,transparent);margin-bottom:16px}
+.total b{font-family:var(--tit);color:var(--marinho);font-variant-numeric:tabular-nums}
+@media(max-width:560px){.ativ-l{grid-template-columns:1fr 1fr}.ativ-l .nome{grid-column:1/-1}}
+
+/* marcações */
+.marcas{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.marca{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);cursor:pointer;background:var(--panel)}
+.marca:has(input:checked){border-color:var(--marinho);background:color-mix(in srgb,var(--marinho) 6%,var(--panel))}
+.marca input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--marinho);flex:none}
+.linha-ck{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;cursor:pointer}
+.linha-ck input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--marinho);flex:none}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:8px 14px;border:1px solid light-dark(#BDB8AD,#4A4A4D);border-radius:var(--r);cursor:pointer;background:var(--panel);font-weight:600}
+.seg span small{font-weight:400;font-size:13px;color:var(--muted)}
+.seg input:checked+span{background:var(--marinho);border-color:var(--marinho);color:var(--sobre)}
+.seg input:checked+span small{color:var(--sobre)}
+.seg input:focus-visible+span{outline:2px solid var(--marinho);outline-offset:2px}
+.ident{margin-top:8px}
+.ident .linha-ck{font-size:14px}
+
+/* navegação */
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;margin:16px 0 0;flex-wrap:wrap}
+.nav .dir{display:flex;gap:10px;margin-left:auto}
+#resumo-erros{margin:0 0 14px}
+#resumo-erros ul{margin:6px 0 0;padding-left:20px}
+#resumo-erros a{color:var(--bad);font-weight:600}
+
+/* concluído */
+.ok-cab{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.ok-ico{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);flex:none}
+.ok-ico .i{width:28px;height:28px}
+.ok-cab h2{margin:0;font-family:var(--tit);font-weight:700;font-size:24px}
+.ok-cab p{margin:2px 0 0;color:var(--muted)}
+.caminho{margin:18px 0}
+.caminho h3{font-family:var(--tit);font-weight:700;font-size:17px;color:var(--marinho);margin:0 0 8px}
+.caminho ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.acoes-fim{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media print{.passos,.rotulo-passo,.nav,.topo-acoes,.acoes-fim{display:none !important}}
+</style>
+</head>
+<body>
+
+<div class="faixa-ex" role="note"><div class="wrap"><span aria-hidden="true">⚠️</span><span><strong>DEMONSTRAÇÃO · NADA É ENVIADO.</strong> Ao concluir, o formulário só mostra na tela um resumo do que foi preenchido.</span></div></div>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="hdr-marca" href="index.html">
+      <span class="hdr-kicker">Projeto Núcleo Virtual 2027 · Colégios da Polícia Militar</span>
+      <span class="hdr-titulo">Registro mensal</span>
+    </a>
+    <div class="hdr-dir"><a class="hdr-link" href="index.html"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Início</a></div>
+  </div>
+</header>
+
+<main class="wrap fw">
+  <div id="inicio">
+    <p class="olho">Registro mensal · Apêndice 02</p>
+    <h1>Registro mensal de atividades</h1>
+    <p class="lede">Preenchido por cada CPM, uma vez por mês. São 5 módulos curtos; o último é opcional. Leva poucos minutos.</p>
+    <div class="aviso" role="note">
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>
+      <p><strong>Só números e informações gerais.</strong> Não escreva nomes de alunos, familiares ou profissionais, nem descreva casos que permitam identificar alguém (seção 11, item 7, do projeto). Situações individuais seguem o fluxo de encaminhamento, fora deste registro.</p>
+    </div>
+    <div class="topo-acoes">
+      <button type="button" class="btn-link" id="usar-exemplo">Preencher com um exemplo fictício</button>
+      <a class="btn-link" href="registros.html">Ver registros já preenchidos</a>
+    </div>
+  </div>
+
+  <ol class="passos" id="passos" aria-label="Módulos do registro"></ol>
+  <p class="rotulo-passo" id="rotulo-passo" aria-live="polite"></p>
+
+  <div id="resumo-erros" class="aviso erro" role="alert" tabindex="-1" hidden></div>
+
+  <form id="form" novalidate>
+
+    <!-- MÓDULO 1 -->
+    <fieldset class="etapa" data-passo="0">
+      <legend><span class="lg-ico" data-ico="escola"></span>Unidade e mês de referência</legend>
+      <p class="ajuda">Para qual CPM e qual mês é este registro.</p>
+      <div class="campo">
+        <label for="cpm">Unidade</label>
+        <select id="cpm" required aria-describedby="cpm-erro"><option value="">Selecione o CPM</option></select>
+        <span class="erro-campo" id="cpm-erro"></span>
+      </div>
+      <div class="campo">
+        <label for="mes">Mês de referência</label>
+        <select id="mes" required aria-describedby="mes-erro"><option value="">Selecione o mês</option></select>
+        <span class="erro-campo" id="mes-erro"></span>
+        <div class="aviso tema-mes" id="tema-mes" hidden></div>
+      </div>
+    </fieldset>
+
+    <!-- MÓDULO 2 -->
+    <fieldset class="etapa" data-passo="1" hidden>
+      <legend><span class="lg-ico" data-ico="pessoas"></span>Atividades e participação</legend>
+      <p class="ajuda">Quantas atividades de cada tipo a equipe fez no mês e quantas pessoas participaram, somando todas. Só totais.</p>
+      <div class="ativ" id="ativ"></div>
+      <div class="total" aria-live="polite"><span>Atividades no mês: <b id="tot-a">0</b></span><span>Participantes somados: <b id="tot-p">0</b></span></div>
+      <label class="linha-ck"><input type="checkbox" id="sem-ativ"> <span>Não houve atividades neste mês</span></label>
+      <div class="campo" id="motivo-box" hidden style="margin-top:10px">
+        <label for="motivo-sem">Motivo</label>
+        <select id="motivo-sem" aria-describedby="motivo-sem-erro"><option value="">Selecione</option><option>férias escolares</option><option>recesso</option><option>equipe afastada</option><option>outro motivo</option></select>
+        <span class="erro-campo" id="motivo-sem-erro"></span>
+      </div>
+      <span class="erro-campo" id="ativ-erro"></span>
+      <div class="campo" style="margin-top:18px">
+        <label for="no-encontro">Profissionais da unidade no encontro virtual do Núcleo neste mês</label>
+        <span class="dica">Número de pessoas, sem nomes. Use 0 se ninguém participou.</span>
+        <input type="number" id="no-encontro" min="0" max="50" inputmode="numeric" required aria-describedby="no-encontro-erro" style="max-width:160px">
+        <span class="erro-campo" id="no-encontro-erro"></span>
+      </div>
+    </fieldset>
+
+    <!-- MÓDULO 3 -->
+    <fieldset class="etapa" data-passo="2" hidden>
+      <legend><span class="lg-ico" data-ico="balao"></span>Temas, dificuldades e necessidades</legend>
+      <p class="ajuda">Assuntos tratados no mês, sem descrever casos. Marque quantos quiser.</p>
+      <div class="campo">
+        <span class="rotulo" id="temas-rot">Temas abordados</span>
+        <div class="marcas" id="temas" role="group" aria-labelledby="temas-rot"></div>
+        <label class="linha-ck"><input type="checkbox" id="tema-outro-ck"> <span>Outro tema</span></label>
+        <div id="tema-outro-box" hidden style="margin-top:8px">
+          <label for="tema-outro" class="sr">Qual outro tema</label>
+          <input type="text" id="tema-outro" maxlength="80" placeholder="Em poucas palavras" aria-describedby="tema-outro-erro" class="livre">
+          <span class="erro-campo" id="tema-outro-erro"></span>
+        </div>
+        <label class="linha-ck"><input type="checkbox" id="sem-tema"> <span>Nenhum tema a destacar neste mês</span></label>
+        <span class="erro-campo" id="temas-erro"></span>
+      </div>
+      <div class="campo">
+        <label for="dificuldades">Dificuldades <span class="opc">(opcional)</span></label>
+        <span class="dica">Demandas institucionais gerais. Ex.: "falta de sala reservada para escuta".</span>
+        <textarea id="dificuldades" maxlength="600" class="livre" aria-describedby="dificuldades-erro"></textarea>
+        <span class="contador" data-de="dificuldades"></span>
+        <span class="erro-campo" id="dificuldades-erro"></span>
+      </div>
+      <div class="campo">
+        <label for="necessidades">Necessidades e oportunidades de melhoria <span class="opc">(opcional)</span></label>
+        <span class="dica">O que ajudaria a equipe. Ex.: "modelo de fluxo de encaminhamento".</span>
+        <textarea id="necessidades" maxlength="600" class="livre" aria-describedby="necessidades-erro"></textarea>
+        <span class="contador" data-de="necessidades"></span>
+        <span class="erro-campo" id="necessidades-erro"></span>
+      </div>
+    </fieldset>
+
+    <!-- MÓDULO 4 -->
+    <fieldset class="etapa" data-passo="3" hidden>
+      <legend><span class="lg-ico" data-ico="envio"></span>Encaminhamentos administrativos e sugestões</legend>
+      <p class="ajuda">Providências institucionais que a unidade precisa da coordenação, sem dados pessoais sensíveis.</p>
+      <div class="campo">
+        <span class="rotulo" id="temprov-rot">Há alguma providência institucional a pedir neste mês?</span>
+        <div class="seg" role="radiogroup" aria-labelledby="temprov-rot" aria-describedby="temprov-erro">
+          <label><input type="radio" name="temprov" value="nao"><span>Não</span></label>
+          <label><input type="radio" name="temprov" value="sim"><span>Sim</span></label>
+        </div>
+        <span class="erro-campo" id="temprov-erro"></span>
+      </div>
+      <div id="prov-box" hidden>
+        <div class="campo">
+          <label for="providencia">Qual providência</label>
+          <span class="dica">Ex.: "pedir apoio para articular contato com o CAPSi do município".</span>
+          <textarea id="providencia" maxlength="400" class="livre" aria-describedby="providencia-erro"></textarea>
+          <span class="contador" data-de="providencia"></span>
+          <span class="erro-campo" id="providencia-erro"></span>
+        </div>
+        <div class="campo">
+          <span class="rotulo" id="prio-rot">Prazo</span>
+          <div class="seg" role="radiogroup" aria-labelledby="prio-rot" aria-describedby="prioridade-erro">
+            <label><input type="radio" name="prioridade" value="rotina"><span>Rotina</span></label>
+            <label><input type="radio" name="prioridade" value="retorno"><span>Pede retorno neste mês</span></label>
+          </div>
+          <span class="erro-campo" id="prioridade-erro"></span>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="sugestoes">Sugestões para aperfeiçoar o trabalho <span class="opc">(opcional)</span></label>
+        <textarea id="sugestoes" maxlength="400" class="livre" aria-describedby="sugestoes-erro"></textarea>
+        <span class="contador" data-de="sugestoes"></span>
+        <span class="erro-campo" id="sugestoes-erro"></span>
+      </div>
+    </fieldset>
+
+    <!-- MÓDULO 5 (opcional) -->
+    <fieldset class="etapa" data-passo="4" hidden>
+      <legend><span class="lg-ico" data-ico="estrela"></span>Avaliação da atividade</legend>
+      <p class="ajuda">Opcional. Como a equipe avalia o encontro virtual do Núcleo neste mês: pertinência, clareza e aplicabilidade (indicador Avaliação das atividades). Pode pular.</p>
+      <div class="campo">
+        <span class="rotulo" id="nota-rot">Nota</span>
+        <div class="seg" role="radiogroup" aria-labelledby="nota-rot" id="notas"></div>
+        <button type="button" class="btn-link" id="limpa-nota" style="margin-top:6px">Limpar nota</button>
+      </div>
+      <div class="campo">
+        <label for="comentario">Comentário curto <span class="opc">(opcional)</span></label>
+        <input type="text" id="comentario" maxlength="200" class="livre" aria-describedby="comentario-erro">
+        <span class="contador" data-de="comentario"></span>
+        <span class="erro-campo" id="comentario-erro"></span>
+      </div>
+    </fieldset>
+
+    <!-- REVISÃO -->
+    <fieldset class="etapa" data-passo="5" hidden>
+      <legend><span class="lg-ico" data-ico="revisao"></span>Revisão</legend>
+      <p class="ajuda">Confira cada módulo. Use "Editar" para corrigir.</p>
+      <div id="revisao"></div>
+      <label class="linha-ck" style="margin-top:16px"><input type="checkbox" id="confirma" aria-describedby="confirma-erro"> <span>Confirmo que este registro não tem nomes nem informações que identifiquem alunos, familiares ou profissionais.</span></label>
+      <span class="erro-campo" id="confirma-erro"></span>
+    </fieldset>
+
+    <div class="nav">
+      <button type="button" class="btn" id="voltar">Voltar</button>
+      <div class="dir">
+        <button type="button" class="btn prim" id="proximo">Próximo</button>
+        <button type="button" class="btn prim" id="concluir" hidden>Concluir demonstração</button>
+      </div>
+    </div>
+  </form>
+
+  <section id="concluido" hidden tabindex="-1" aria-labelledby="ok-tit">
+    <div class="ok-cab">
+      <div class="ok-ico" data-ico="check"></div>
+      <div><h2 id="ok-tit">Registro de demonstração concluído</h2><p>Nada foi enviado nem gravado. Este é o resumo do que foi preenchido.</p></div>
+    </div>
+    <div class="caminho caixa">
+      <h3>Como este registro chegaria aos indicadores</h3>
+      <ol id="caminho"></ol>
+    </div>
+    <div id="resumo-final"></div>
+    <div class="acoes-fim">
+      <button type="button" class="btn" id="imprimir">Imprimir ou salvar PDF</button>
+      <button type="button" class="btn" id="novo">Preencher outro</button>
+      <a class="btn" href="registros.html">Ver registros recebidos</a>
+      <a class="btn prim" href="index.html">Voltar ao início</a>
+    </div>
+  </section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <p><strong>Dados agregados · acesso restrito.</strong> No uso real, o formulário fica em ambiente de acesso restrito e não recebe dados pessoais (Apêndice 02 e seção 11 do projeto).</p>
+    <p>Esta página é só demonstração: não envia nada a servidor e não guarda o que foi digitado.</p>
+    <p class="naooficial">Material de apoio ao projeto, não oficial.</p>
+  </div>
+</footer>
+
+<script src="nv-comum.js"></script>
+<script src="registros-exemplo.js"></script>
+<script src="formulario.js"></script>
+</body>
+</html>
