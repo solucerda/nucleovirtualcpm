@@ -41,4 +41,4 @@ Mês ainda não realizado fica com os campos vazios. As tabelas `cpms` e `temas`
 
 ## Créditos
 
-Gráficos feitos com [d3](https://d3js.org) v7.9.0 (licença ISC, © 2010-2023 Mike Bostock), embutida no próprio `index.html`.
+Gráficos feitos com [d3](https://d3js.org) v7.9.0 (licença ISC, © 2010-2023 Mike Bostock), embutida no próprio `painel.html`.
